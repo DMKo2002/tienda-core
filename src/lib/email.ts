@@ -588,8 +588,8 @@ export function emailPedidoCancelado({
 }): string {
   const shortId = orderId.slice(0, 8).toUpperCase()
   const defaultIntro = wasPaid
-    ? 'Tu pedido fue cancelado porque no pudimos confirmar el stock del producto. Ya recibimos tu pago, así que vamos a coordinar la devolución con vos.'
-    : 'Tu pedido fue cancelado porque no pudimos confirmar el stock del producto.'
+    ? 'Por cualquier consulta, estamos a tu disposición a través de WhatsApp. Como ya recibimos tu pago, vamos a coordinar la devolución con vos.'
+    : 'Por cualquier consulta, estamos a tu disposición a través de WhatsApp.'
   const waLink = whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, '')}` : null
 
   return `<!DOCTYPE html>
@@ -605,8 +605,8 @@ export function emailPedidoCancelado({
   </td></tr>
 
   <tr><td style="padding:40px 40px 32px;">
-    <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#aaa;">⚠️ Pedido cancelado</p>
-    <h1 style="margin:0 0 6px;font-size:28px;font-weight:300;color:#1c1c1c;">Tu pedido fue cancelado</h1>
+    <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#aaa;">⚠️ Actualización de tu pedido</p>
+    <h1 style="margin:0 0 6px;font-size:28px;font-weight:300;color:#1c1c1c;">Tu pedido ya no se encuentra activo</h1>
     <p style="margin:0 0 28px;font-size:13px;color:#aaa;letter-spacing:1px;">Pedido #${shortId} · ${customerName.split(' ')[0]}</p>
     <p style="margin:0 0 20px;font-size:14px;color:#555;line-height:1.7;">
       ${customIntro ?? defaultIntro}
