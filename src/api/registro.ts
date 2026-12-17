@@ -57,6 +57,13 @@ export async function POST(req: NextRequest) {
     const service = createServiceSupabase()         // para DB + admin auth
     const tenantId = await TENANT_ID()
 
+    // Algunas tiendas exigen CUIT a los mayoristas (store_config.wholesale_cuit_required).
+    if (tipo === 'wholesale' && String(cuit ?? '').replace(/\D/g, '').length !== 11) {
+      const { data: cuitConf } = await service.from('store_config').select('wholesale_cuit_required').eq('tenant_id', tenantId).limit(1)
+      if (cuitConf?.[0]?.wholesale_cuit_required)
+        return NextResponse.json({ error: 'El CUIT es obligatorio para cuentas mayoristas (11 números)' }, { status: 400 })
+    }
+
     if (!turnstileToken)
       return NextResponse.json({ error: 'Verificación de seguridad requerida' }, { status: 400 })
     const turnstileSecret = await resolveTurnstileSecret(service, tenantId)

@@ -113,7 +113,7 @@ export default function CheckoutPage({ Navbar, Footer, shopHref = '/tienda', car
 
     // Cargar config de la tienda
     supabase.from('store_config')
-      .select('mp_enabled, mp_public_key, transfer_enabled, transfer_cbu, transfer_alias, cash_enabled, pickup_address, whatsapp_number, min_order_amount, custom_shipping, logo_url, notification_email, instagram_url, facebook_url, tiktok_url, branches, interest_free_installments')
+      .select('mp_enabled, mp_public_key, transfer_enabled, transfer_cbu, transfer_alias, cash_enabled, pickup_address, whatsapp_number, min_order_amount, custom_shipping, logo_url, notification_email, instagram_url, facebook_url, tiktok_url, branches, interest_free_installments, checkout_notice')
       .eq('tenant_id', tenantId)
       .single()
       .then(({ data }) => {
@@ -878,6 +878,11 @@ export default function CheckoutPage({ Navbar, Footer, shopHref = '/tienda', car
                   {selectedMethod?.priceOnRequest && (
                     <p className="text-[11px] text-[var(--color-stone)] italic">
                       El costo de envío no está incluido — te lo coordinamos aparte.
+                    </p>
+                  )}
+                  {(storeConfig as any)?.checkout_notice && (
+                    <p className="text-xs text-[var(--color-charcoal)] whitespace-pre-line pt-2">
+                      {(storeConfig as any).checkout_notice}
                     </p>
                   )}
                 </div>

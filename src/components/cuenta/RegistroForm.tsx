@@ -53,8 +53,9 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
   const [tipo, setTipo] = useState<Tipo>(isUpgrade ? 'wholesale' : 'retail')
   const [form, setForm] = useState({
     nombre: initialNombre, apellido: initialApellido, email: initialEmail, password: '', confirmar: '',
-    empresa: '', dni: '',
+    empresa: '', dni: '', cuit: '',
   })
+  const [cuitRequired, setCuitRequired] = useState(false)
   const [sinEmpresa, setSinEmpresa] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -77,13 +78,14 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
     const supabase = createClient()
     supabase
       .from('store_config')
-      .select('registration_visibility, turnstile_site_key')
+      .select('registration_visibility, turnstile_site_key, wholesale_cuit_required')
       .eq('tenant_id', TENANT_ID())
       .single()
       .then(({ data }) => {
         const conf = data as any
         const rv = (conf?.registration_visibility ?? 'both') as typeof regVisibility
         setRegVisibility(rv)
+        setCuitRequired(Boolean(conf?.wholesale_cuit_required))
         if (rv === 'retail_only' && !isUpgrade) setTipo('retail')
         if (rv === 'wholesale_only' && !isUpgrade) setTipo('wholesale')
         // Dominio propio verificado -> tiene su propio widget del pool (el
@@ -92,6 +94,11 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
         if (conf?.turnstile_site_key) setTurnstileSiteKey(conf.turnstile_site_key)
       })
   }, [isUpgrade])
+
+  // La pantalla de acceso manda ?tipo=mayorista para preseleccionar la pestaña.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tipo') === 'mayorista') setTipo('wholesale')
+  }, [])
 
   function set(field: string, value: string) {
     setForm(f => ({ ...f, [field]: value }))
@@ -107,6 +114,7 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
     }
     if (tipo === 'wholesale') {
       if ((!sinEmpresa && !form.empresa) || !form.dni) { setError('Empresa (o "No tengo empresa") y DNI son obligatorios'); return }
+      if (cuitRequired && form.cuit.replace(/\D/g, '').length !== 11) { setError('Ingresá un CUIT válido (11 números)'); return }
     }
     if (!turnstileToken) {
       setError('Completá la verificación de seguridad')
@@ -127,6 +135,7 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
           empresa: sinEmpresa ? undefined : (form.empresa || undefined),
           sinEmpresa,
           dni: form.dni || undefined,
+          cuit: tipo === 'wholesale' ? (form.cuit.replace(/\D/g, '') || undefined) : undefined,
           turnstileToken,
         }),
       })
@@ -284,6 +293,16 @@ export default function RegistroForm({ isUpgrade, initialNombre = '', initialApe
                   placeholder="Sin puntos"
                 />
               </div>
+              {cuitRequired && (
+                <div>
+                  <label className="block text-[10px] tracking-[0.15em] uppercase text-[var(--color-stone)] mb-1.5">CUIT *</label>
+                  <input
+                    className="w-full px-3 py-2.5 border border-[var(--color-border)] bg-white text-sm focus:outline-none focus:border-[var(--color-charcoal)] transition-colors"
+                    value={form.cuit} onChange={e => set('cuit', e.target.value)} required inputMode="numeric"
+                    placeholder="20-12345678-9"
+                  />
+                </div>
+              )}
             </>
           )}
 

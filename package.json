@@ -19,6 +19,7 @@
     "./MisDatosPage": "./src/components/cuenta/MisDatosPage.tsx",
     "./CookieBanner": "./src/components/layout/CookieBanner.tsx",
     "./MinOrderBanner": "./src/components/layout/MinOrderBanner.tsx",
+    "./AccessGate": "./src/components/layout/AccessGate.tsx",
     "./supabase-server": "./src/lib/supabase-server.ts",
     "./store-data": "./src/lib/store-data.ts",
     "./ttl-cache": "./src/lib/ttl-cache.ts",
